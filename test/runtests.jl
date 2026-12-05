@@ -698,6 +698,25 @@ end
     @test pFq((2+3im, 5.0, 7.0), (2+3im, 11.0), 2.0+0.4im) ≈ pFq((5.0, 7.0), (11.0,), 2.0+0.4im)
 end
 
+@testset "Issue #105" begin
+    # x ± 0im on the branch cut x > 1: the two sides are conjugates for real parameters
+    @test _₂F₁(2, 1.61, 2.61, complex(1.05, 0.0)) ≈ -34.24602659170895 - 2.8522711701166035im
+    @test _₂F₁(2, 1.61, 2.61, complex(1.2, 0.0)) ≈ -8.619613916771318 - 2.3005081575399373im
+    for (a, b, c) in ((2, 1.61, 2.61), (2, 1.5, 2.5), (2.0, 1.61, 3.0), (0.7, 1.2, 2.4), (1, 0.5, 1.5))
+        for x in (1.0001, 1.05, 1.1, 1.2, 1.35, 1.4, 1.6, 3.0)
+            @test _₂F₁(a, b, c, complex(x, 0.0)) ≈ conj(_₂F₁(a, b, c, complex(x, -0.0)))
+            @test _₂F₁(a, b, c, complex(x, 0.0)) ≈ _₂F₁(a, b, c, complex(x, 1e-12)) rtol=1e-6
+        end
+    end
+    @test _₂F₁(big(2), big"1.61", big"2.61", complex(big"1.2", big"0.0")) ≈ conj(_₂F₁(big(2), big"1.61", big"2.61", complex(big"1.2", -big"0.0")))
+    # all-Rational parameters
+    for (a, b, c) in ((1//2, 3//2, 5//2), (1//3, 2//3, 4//3), (-1//2, 1//3, 4//3), (2, 3//2, 5//2), (-1//2, 2//3, 5//3), (1//3, 1//2, 5//6))
+        for z in (0.8, 0.9, 0.99, -0.9, -3.0, 1.2+0.1im, 3.0+0.0im)
+            @test _₂F₁(a, b, c, z) ≈ _₂F₁(float(a), float(b), float(c), z)
+        end
+    end
+end
+
 @testset "Terminating pFq" begin
     @test isterminating((-1,2,3))
     @test isterminating((1,-2.0,3))

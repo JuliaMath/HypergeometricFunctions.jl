@@ -71,6 +71,16 @@ function _₂F₁positive(a, b, c, z; kwds...)
     end
 end
 
+# z/(z-1), keeping track of the side of the branch cut. For z = x ± 0im with x > 1,
+# z/(z-1) lies on the cut [1, ∞) too, but complex division returns a +0.0 imaginary part
+# regardless of the side. Since Im(z/(z-1)) = -Im(z)/|z-1|², a zero imaginary part takes
+# the sign of -Im(z).
+zoverzm1(z) = z/(z-1)
+function zoverzm1(z::Complex)
+    w = z/(z-1)
+    return iszero(imag(w)) ? complex(real(w), copysign(imag(w), -imag(z))) : w
+end
+
 """
 Compute the Gauss hypergeometric function `₂F₁(a, b, c, z)` with general parameters a, b, and c.
 This polyalgorithm is designed based on the paper
@@ -87,15 +97,15 @@ function _₂F₁general(a, b, c, z; kwds...)
     elseif ispositivelybalanced(a, b, c)
         return exp((c-a-b)*log1p(-z))*_₂F₁general(c-a, c-b, c, z; kwds...)
     elseif abs(z/(z-1)) ≤ ρ
-        return exp(-a*log1p(-z))_₂F₁maclaurin(a, c-b, c, z/(z-1); kwds...)
+        return exp(-a*log1p(-z))_₂F₁maclaurin(a, c-b, c, zoverzm1(z); kwds...)
     elseif abs(inv(z)) ≤ ρ
         return _₂F₁Inf(a, b, c, z; kwds...)
     elseif abs(1-inv(z)) ≤ ρ
-        return exp(-a*log1p(-z))*_₂F₁Inf(a, c-b, c, z/(z-1); kwds...)
+        return exp(-a*log1p(-z))*_₂F₁Inf(a, c-b, c, zoverzm1(z); kwds...)
     elseif abs(1-z) ≤ ρ
         return _₂F₁one(a, b, c, z; kwds...)
     elseif abs(inv(1-z)) ≤ ρ
-        return exp(-a*log1p(-z))*_₂F₁one(a, c-b, c, z/(z-1); kwds...)
+        return exp(-a*log1p(-z))*_₂F₁one(a, c-b, c, zoverzm1(z); kwds...)
     else
         return pFqconformalrational((a, b), (c, ), z; kwds...) # pFqweniger((a, b), (c, ), z; kwds...) # _₂F₁taylor(a, b, c, z; kwds...)
     end

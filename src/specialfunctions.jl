@@ -335,7 +335,7 @@ G(z::AbstractVector{BigFloat}, ϵ::BigFloat) = BigFloat[G(zi, ϵ) for zi in z]
 # Transformation formula w = 1-z
 
 function reconeα₀(a, b, c, m::Int, ϵ)
-    _a, _b, _c, _ϵ = promote(a, b, c, ϵ)
+    _a, _b, _c, _ϵ = promote(float(a), b, c, ϵ) # float: gamma has no Rational method
     return _reconeα₀(_a, _b, _c, m, _ϵ)
 end
 function _reconeα₀(a::T, b::T, c::T, m::Int, ϵ::T) where {T}
@@ -397,7 +397,7 @@ end
 # Transformation formula w = 1/z
 
 function recInfα₀(a, b, c, m::Int, ϵ)
-    _a, _b, _c, _ϵ = promote(a, b, c, ϵ)
+    _a, _b, _c, _ϵ = promote(float(a), b, c, ϵ) # float: gamma has no Rational method
     return _recInfα₀(_a, _b, _c, m, _ϵ)
 end
 function _recInfα₀(a::T, b::T, c::T, m::Int, ϵ::T) where {T}
