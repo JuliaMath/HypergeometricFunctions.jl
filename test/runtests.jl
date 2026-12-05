@@ -88,6 +88,29 @@ end
         @test @inferred(_₂F₁(0.3f0, 0.7f0, 1.3f0, 0.1f0)) ≈ Float32(_₂F₁(0.3, 0.7, 1.3, 0.1))
     end
 
+    @testset "Terminating transformed series" begin
+        for T in (Float32, Float64, BigFloat)
+            for z in (T(0.7), T(0.75), T(0.8), T(0.9), T(0.99), complex(T(0.8), T(0.1)))
+                a, b, c = T(0.5), T(2.5), T(1.5)
+                expected = (1-2z/3)*(1-z)^(-T(1.5))
+                @test _₂F₁(a, b, c, z) ≈ expected rtol=100eps(T)
+                @test _₂F₁(b, a, c, z) ≈ expected rtol=100eps(T)
+                @test pFq((complex(a), complex(b)), (complex(c),), z) ≈ expected rtol=100eps(T)
+
+                expected2 = (1-4z/3+8z^2/15)*(1-z)^(-T(2.5))
+                @test _₂F₁(a, T(3.5), c, z) ≈ expected2 rtol=100eps(T)
+            end
+        end
+        for a in (1.0, 0.50001, 0.5+0.25im), z in (0.8, 0.9+0.1im)
+            b, c = 2.5, 1.5
+            expected = (1-(c-a)*z/c)*(1-z)^(c-a-b)
+            @test _₂F₁(a, b, c, z) ≈ expected rtol=1e-13
+        end
+        for b in (2.499999, 2.500001)
+            @test _₂F₁(0.5, b, 1.5, 0.8) ≈ _₂F₁(0.5, b, 1.5, 0.8; method=:positive) rtol=1e-12
+        end
+    end
+
     @testset "method = positive" begin
         for (a, b, c, z) in ((1, 2, 3, 0.5), (3, 5, 7, 0.75), (1, 8537, 6042, 0.25))
             positivetwoFone = _₂F₁(a, b, c, z; method = :positive)
