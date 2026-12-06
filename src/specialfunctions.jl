@@ -41,7 +41,8 @@ function pochhammer(x::Number, n::UnitRange{T}) where T <: Real
     ret
 end
 
-ogamma(x::Number) = (isinteger(x) && x<0) ? zero(float(x)) : inv(gamma(x))
+ogamma(x::Real) = (isinteger(x) && x<0) ? zero(float(x)) : inv(gamma(x))
+ogamma(x::Complex) = exp(-loggamma(x))
 
 unsafe_gamma(z) = gamma(z)
 unsafe_gamma(x::Real) = (x == -Inf || (isinteger(x) && x < 0)) ? oftype(float(x), NaN) : gamma(x)
@@ -415,7 +416,7 @@ end
 function _recInfβ₀(a::T, b::T, c::T, w::Number, m::Int, ϵ::T) where {T}
     if abs(ϵ) > 0.1
         return ( pochhammer(a, m)*pochhammer(1-c+a, m)/(gamma(1-ϵ)*gamma(a+m+ϵ)*gamma(c-a)*gamma(real(T)(m)+1)) -
-            (-w)^ϵ*pochhammer(1-c+a+ϵ, m)/(gamma(a)*gamma(c-a-ϵ)*gamma(m+1+ϵ)) )*gamma(c)*w^m/ϵ
+            (-w)^ϵ*pochhammer(1-c+a+ϵ, m)*ogamma(a)/(gamma(c-a-ϵ)*gamma(m+1+ϵ)) )*gamma(c)*w^m/ϵ
     else
         return ( (pochhammer(1-c+a+ϵ, m)*G(1, -ϵ)-P(1-c+a, ϵ, m)/gamma(1-ϵ))/(gamma(c-a)*gamma(a+m+ϵ)*gamma(real(T)(m)+1)) +
             pochhammer(1-c+a+ϵ, m)*( (G(m+1, ϵ)/gamma(a+m+ϵ) - G(a+m, ϵ)/gamma(m+1+ϵ))/gamma(c-a) -
