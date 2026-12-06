@@ -41,7 +41,8 @@ function pochhammer(x::Number, n::UnitRange{T}) where T <: Real
     ret
 end
 
-ogamma(x::Number) = (isinteger(x) && real(x)<0) ? zero(float(x)) : inv(gamma(x))
+ogamma(x::Real) = (isinteger(x) && x<0) ? zero(float(x)) : inv(gamma(x))
+ogamma(x::Complex) = exp(-loggamma(x))
 
 unsafe_gamma(z) = gamma(z)
 unsafe_gamma(x::Real) = (x == -Inf || (isinteger(x) && x < 0)) ? oftype(float(x), NaN) : gamma(x)
